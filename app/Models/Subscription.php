@@ -24,13 +24,13 @@ class Subscription extends Model
     return $this->hasMany(UsageRecord::class);
   }
 
-    // Check if the subscription is active or currently in a trial period
+    
     public function isActive()
     {
         return $this->status === 'active' || $this->status === 'trialing';
     }
 
-    // A quick method to flag it as canceled
+    
     public function cancel()
     {
         $this->update([
@@ -39,5 +39,5 @@ class Subscription extends Model
         ]);
     }
 
-    //
+    
 }

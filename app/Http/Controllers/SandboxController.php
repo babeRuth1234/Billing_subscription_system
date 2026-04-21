@@ -20,7 +20,7 @@ class SandboxController extends Controller
 {
     public function index()
     {
-        // Auto-create/login a dummy developer account so you aren't blocked by auth!
+        
         if (!Auth::check()) {
             $user = \App\Models\User::firstOrCreate(
                 ['email' => 'dev@sandbox.local'],
@@ -29,7 +29,7 @@ class SandboxController extends Controller
             Auth::login($user);
         }
 
-        // Seed dummy plans if none exist for Sandbox purposes
+        
         if (Plan::count() === 0) {
             Plan::create(['slug' => 'pro_monthly', 'name' => 'Pro Plan', 'description' => 'No Trial', 'price' => 2900, 'currency' => 'USD', 'interval' => 'month', 'trial_period_days' => 0]);
             Plan::create(['slug' => 'enterprise', 'name' => 'Enterprise Plan', 'description' => '14-Day Trial', 'price' => 9900, 'currency' => 'USD', 'interval' => 'month', 'trial_period_days' => 14]);
@@ -37,10 +37,10 @@ class SandboxController extends Controller
 
         $user = Auth::user();
 
-        // Get the single latest active subscription
+        
         $subscription = $user->subscriptions()->latest('created_at')->first();
 
-        // Load relations and aggregations
+        
         if ($subscription) {
             $subscription->load('plan');
             $invoices = Invoice::where('subscription_id', $subscription->id)->latest('created_at')->take(4)->get();
@@ -95,7 +95,7 @@ class SandboxController extends Controller
         $sub = Auth::user()->subscriptions()->latest()->first();
         if (!$sub) return back()->with('error', 'No subscription found.');
 
-        // 🟢 INTERCEPT THE PAYSTACK HTTP CALL SO IT ALWAYS SUCCEEDS IN OUR SANDBOX!
+        
         Http::fake([
             'api.paystack.co/*' => Http::response([
                 'status' => true,
@@ -115,7 +115,7 @@ class SandboxController extends Controller
         $sub = Auth::user()->subscriptions()->latest()->first();
         if (!$sub) return back()->with('error', 'No subscription found.');
 
-        // 🔴 INTERCEPT PAYSTACK SO IT FAILS (Simulate card decline)
+        
         Http::fake([
             'api.paystack.co/*' => Http::response([
                 'status' => true,
@@ -142,7 +142,7 @@ class SandboxController extends Controller
             ], 200)
         ]);
 
-        // Trigger failure 3 times to watch the Event Listener auto-cancel it!
+        
         for($i = 0; $i < 3; $i++) {
             $billingService->generateInvoice($sub, 'dummy_auth_code');
         }
